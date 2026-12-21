@@ -1,21 +1,195 @@
 <footer class="store-footer">
- <div class="footer-grid">
-  <section>
-   <h2><lucide-icon [img]="truck" [size]="22"/> Métodos de entrega o envío</h2>
-   <div class="footer-card">
-    <div class="delivery-item"><span class="footer-icon"><lucide-icon [img]="truck" [size]="23"/></span><div><strong>Provincia</strong><p>Enviamos por Shalom y Mavisur.</p></div></div>
-    <div class="delivery-item"><span class="footer-icon pink"><lucide-icon [img]="pin" [size]="23"/></span><div><strong>Lima</strong><p>Entregamos en estaciones de tren y otros puntos previa coordinación.</p></div></div>
-   </div>
-  </section>
-  <section>
-   <h2><lucide-icon [img]="card" [size]="22"/> Métodos de pago</h2>
-   <div class="footer-card">
-    <div class="payment-item"><span class="bank-mark">BCP</span><div class="payment-data"><strong>Cuenta BCP</strong><span>{{bankAccount}}</span></div><button class="copy-btn" (click)="copy(bankAccount)" aria-label="Copiar cuenta BCP"><lucide-icon [img]="copyIcon" [size]="17"/></button></div>
-    <div class="payment-item"><div class="mobile-pay"><span class="yape-mark">Yape</span><span class="plin-mark">Plin</span></div><div class="payment-data"><strong>Yape y Plin</strong><span>{{paymentNumber}}</span><small>{{accountHolder}}</small></div><button class="copy-btn" (click)="copy(paymentNumber)" aria-label="Copiar número de Yape y Plin"><lucide-icon [img]="copyIcon" [size]="17"/></button></div>
-    <a class="qr-link" href="images/metodos-pago.webp" target="_blank" rel="noopener noreferrer"><lucide-icon [img]="qr" [size]="19"/> Ver QR de Yape</a>
-    <span class="copy-status" role="status">{{status}}</span>
-   </div>
-  </section>
- </div>
- <div class="footer-bottom"><span>Baúl de Aitana · Juguetes que inspiran</span><a [href]="service.contact()" target="_blank" rel="noopener noreferrer"><lucide-icon [img]="message" [size]="18"/> Consultas por WhatsApp</a></div>
+
+  <div class="footer-services">
+    <div class="footer-grid">
+
+      <!-- MÉTODOS DE ENTREGA -->
+
+      <section class="footer-group">
+        <h2>Envíos y entregas</h2>
+
+        <div class="footer-icons">
+          @for (item of deliveries; track item.name) {
+
+            <button class="footer-tile"
+                    (click)="open(item, infoDialog)">
+
+              <span class="logo-circle">
+                <img [src]="'images/footer/' + item.image"
+                     [alt]="item.name">
+
+                <span class="plus">+</span>
+              </span>
+
+              <strong>{{ item.name }}</strong>
+              <small>{{ item.caption }}</small>
+
+            </button>
+
+          }
+        </div>
+      </section>
+
+      <!-- MÉTODOS DE PAGO -->
+
+      <section class="footer-group payments">
+        <h2>Métodos de pago</h2>
+
+        <div class="footer-icons">
+
+          @for (item of payments; track item.name) {
+
+            <button class="footer-tile"
+                    (click)="open(item, infoDialog)">
+
+              <span class="logo-circle">
+                <img [src]="'images/footer/' + item.image"
+                     [alt]="item.name">
+
+                <span class="plus">+</span>
+              </span>
+
+              <strong>{{ item.name }}</strong>
+              <small>{{ item.caption }}</small>
+
+            </button>
+
+          }
+
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- INFORMACIÓN INFERIOR -->
+
+  <div class="footer-bottom">
+
+    <div>
+      <div class="footer-brand">
+        Baúl de <b>Aitana</b>
+      </div>
+
+      <p>Juguetes que inspiran, momentos que quedan.</p>
+    </div>
+
+    <div>
+      <h3>Transferencias BCP</h3>
+
+      <strong class="account">{{ bankAccount }}</strong>
+
+      <button class="copy-btn"
+              (click)="copy(bankAccount)">
+
+        <lucide-icon [img]="copyIcon" [size]="15"/>
+        Copiar cuenta
+
+      </button>
+
+      <span class="copy-status" role="status">
+        {{ status }}
+      </span>
+    </div>
+
+    <div>
+      <h3>¿Necesitas ayuda?</h3>
+
+      <p>Coordina tu pedido por WhatsApp.</p>
+
+      <a class="footer-wa"
+         [href]="service.contact()"
+         target="_blank"
+         rel="noopener noreferrer">
+
+        <lucide-icon [img]="message" [size]="18"/>
+        Contáctanos
+
+      </a>
+    </div>
+
+  </div>
+
 </footer>
+
+<!-- POPUP -->
+
+<dialog class="info-dialog"
+        #infoDialog
+        aria-labelledby="footer-dialog-title"
+        (click)="$event.target === infoDialog && close(infoDialog)"
+        (close)="status = ''">
+
+  <div class="popup">
+
+    <button class="popup-close"
+            (click)="close(infoDialog)"
+            aria-label="Cerrar">
+
+      <lucide-icon [img]="closeIcon" [size]="21"/>
+
+    </button>
+
+    @if (selected; as item) {
+
+      <img class="popup-logo"
+           [src]="'images/footer/' + item.image"
+           [alt]="item.name">
+
+      <h2 id="footer-dialog-title">
+        {{ item.payment ? 'Paga con ' : '' }}{{ item.name }}
+      </h2>
+
+      <p>{{ item.description }}</p>
+
+      @if (item.qr) {
+
+        <div class="qr-view">
+          <img src="images/metodos-pago.webp"
+               alt="Código QR de Yape">
+        </div>
+
+      }
+
+      @if (item.payment) {
+
+        <div class="payment-number">
+
+          <div>
+            <small>Número de celular</small>
+            <strong>{{ paymentNumber }}</strong>
+          </div>
+
+          <button class="copy-btn"
+                  (click)="copy(paymentNumber)">
+
+            <lucide-icon [img]="copyIcon" [size]="16"/>
+            Copiar
+
+          </button>
+
+        </div>
+
+        <p class="holder">{{ accountHolder }}</p>
+
+        <span class="copy-status" role="status">
+          {{ status }}
+        </span>
+
+      }
+
+      <a class="footer-wa popup-wa"
+         [href]="service.contact()"
+         target="_blank"
+         rel="noopener noreferrer">
+
+        <lucide-icon [img]="message" [size]="18"/>
+        Consultar por WhatsApp
+
+      </a>
+
+    }
+
+  </div>
+
+</dialog>
