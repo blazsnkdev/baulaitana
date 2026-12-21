@@ -1,11 +1,5 @@
 import { Component, inject } from '@angular/core';
-import {
-  LucideAngularModule,
-  Copy,
-  MessageCircle,
-  X
-} from 'lucide-angular';
-
+import { LucideAngularModule, Copy, MessageCircle, X } from 'lucide-angular';
 import { CatalogService } from '../../../core/services/catalog.service';
 
 interface FooterItem {
@@ -25,9 +19,7 @@ interface FooterItem {
   styleUrl: './site-footer.component.css'
 })
 export class SiteFooterComponent {
-
   readonly service = inject(CatalogService);
-
   readonly copyIcon = Copy;
   readonly message = MessageCircle;
   readonly closeIcon = X;
@@ -37,42 +29,19 @@ export class SiteFooterComponent {
   readonly accountHolder = 'Carolay Stefania Ramirez Milla';
 
   readonly deliveries: FooterItem[] = [
-    {
-      name: 'Shalom',
-      image: 'shalom.png',
-      caption: 'Envíos a provincias',
-      description: 'Coordinamos el destino y el costo de envío por WhatsApp.'
-    },
-    {
-      name: 'Marvisur',
-      image: 'marvisur.png',
-      caption: 'Envíos a provincias',
-      description: 'Coordinamos el destino y el costo de envío por WhatsApp.'
-    },
-    {
-      name: 'Línea 1',
-      image: 'linea1.webp',
-      caption: 'Entregas en Lima',
-      description: 'Entregamos en estaciones de la Línea 1 del Metro de Lima y otros puntos previa coordinación.'
-    }
+    { name: 'Shalom', image: 'shalom.png', caption: 'Envíos a provincias',
+      description: 'Coordinamos el destino y el costo de envío por WhatsApp.' },
+    { name: 'Marvisur', image: 'marvisur.png', caption: 'Envíos a provincias',
+      description: 'Coordinamos el destino y el costo de envío por WhatsApp.' },
+    { name: 'Línea 1', image: 'linea1.webp', caption: 'Entregas en Lima',
+      description: 'Entregamos en estaciones de la Línea 1 del Metro de Lima y otros puntos previa coordinación.' }
   ];
 
   readonly payments: FooterItem[] = [
-    {
-      name: 'Yape',
-      image: 'yape.webp',
-      caption: 'Ver código QR',
-      description: 'Escanea el QR o copia nuestro número de celular.',
-      payment: true,
-      qr: true
-    },
-    {
-      name: 'Plin',
-      image: 'plin.webp',
-      caption: 'Ver número',
-      description: 'Copia nuestro número y realiza tu pago desde Plin.',
-      payment: true
-    }
+    { name: 'Yape', image: 'yape.webp', caption: 'Ver código QR',
+      description: 'Escanea el QR o copia nuestro número de celular.', payment: true, qr: true },
+    { name: 'Plin', image: 'plin.webp', caption: 'Ver número',
+      description: 'Copia nuestro número y realiza tu pago desde Plin.', payment: true }
   ];
 
   selected: FooterItem | null = null;

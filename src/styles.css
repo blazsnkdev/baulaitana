@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&display=swap');
 :root {
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     color: #352b3c;
@@ -509,4 +510,70 @@ footer {
   .brand-logo {
     height: 70px;
   }
+}
+/* ANCHO GENERAL DE TODA LA PÁGINA */
+:root {
+  --site-max-width: 1440px;
+  --site-gutter: clamp(16px, 4vw, 60px);
+}
+
+/* ALINEAR HEADER */
+.site-header {
+  width: 100%;
+  box-sizing: border-box;
+  padding-inline: max(
+    var(--site-gutter),
+    calc((100% - var(--site-max-width)) / 2)
+  );
+}
+
+/* TIPOGRAFÍAS BAÚL DE AITANA */
+:root {
+  --font-title: 'Fredoka', sans-serif;
+  --font-body: 'Nunito', sans-serif;
+}
+
+/* TIPOGRAFÍA GENERAL */
+html,
+body {
+  font-family: var(--font-body);
+}
+
+/* TÍTULOS Y CATEGORÍAS */
+h1, h2, h3,
+.brand,
+.footer-brand {
+  font-family: var(--font-title);
+}
+
+/* TÍTULO PRINCIPAL */
+.catalog-intro h1 {
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+/* NOMBRES DE PRODUCTOS */
+.toy-info h3 {
+  font-family: var(--font-body);
+  font-weight: 800;
+}
+
+/* PRECIOS */
+.toy-info strong,
+.subtotal strong,
+.line-price strong {
+  font-family: var(--font-body);
+  font-weight: 900;
+}
+
+/* BOTONES Y FORMULARIOS */
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-body);
+}
+
+button {
+  font-weight: 800;
 }

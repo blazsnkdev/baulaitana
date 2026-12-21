@@ -1,11 +1,11 @@
 import { Component, OnInit, OnDestroy, ElementRef, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CatalogService, errorText } from '../../core/services/catalog.service';
-import { Toy, Draft, Slide } from '../../core/models/toy.model';
+import { Toy, Draft, Slide, CatalogCategory } from '../../core/models/toy.model';
 import { ProductCardComponent } from '../../shared/components/product-card/product-card.component';
 import { RouterLink } from '@angular/router';
 
-function blank(): Draft { return {id:'',price:0,image_path:''}; }
+function blank(): Draft { return {id:'',price:0,image_path:'',name:null,category_id:null}; }
 
 @Component({
   selector:'app-admin', standalone:true,
@@ -15,7 +15,7 @@ function blank(): Draft { return {id:'',price:0,image_path:''}; }
 export class AdminComponent implements OnInit, OnDestroy {
   service=inject(CatalogService);
   password='';busy=true;allowed=false;message='';error='';
-  toys:Toy[]=[];draft=blank();editing=false;file:File|null=null;previewUrl='';
+  toys:Toy[]=[];categories:CatalogCategory[]=[];newCategory='';draft=blank();editing=false;file:File|null=null;previewUrl='';
 
   @ViewChild('fileInput') fileInput?:ElementRef<HTMLInputElement>;
 
@@ -64,10 +64,22 @@ export class AdminComponent implements OnInit, OnDestroy {
     this.allowed=false;this.toys=[];this.reset();this.message='';
   }
 
-  async reload(){this.toys=await this.service.list(true);}
+  async reload(){[this.toys,this.categories]=await Promise.all([this.service.list(true),this.service.categories()]);}
+
+  categoryName(id:string|null){return this.categories.find(c=>c.id===id)?.name || 'Sin categoría';}
+
+  async createCategory(){
+    if(this.busy)return;
+    const name=this.newCategory.trim();
+    const id=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    if(!id||name.length>80){this.error='Ingresa una categoría válida.';return;}
+    this.busy=true;this.error='';this.message='';
+    try{await this.service.addCategory({id,name,sort_order:Math.max(0,...this.categories.map(c=>c.sort_order))+10});this.categories=await this.service.categories();this.draft.category_id=id;this.newCategory='';this.message='Categoría creada.';}
+    catch(e){this.error=errorText(e);}finally{this.busy=false;}
+  }
 
   edit(p:Toy){
-    this.clearFile();this.draft={id:p.id,price:p.price,image_path:p.image_path};
+    this.clearFile();this.draft={id:p.id,price:p.price,image_path:p.image_path,name:p.name,category_id:p.category_id};
     this.editing=true;this.message='';this.error='';
   }
 
@@ -94,6 +106,9 @@ export class AdminComponent implements OnInit, OnDestroy {
         throw new Error('El ID debe contener letras, números, guiones o guiones bajos, hasta 60 caracteres.');
       }
       if(!Number.isFinite(p.price)||p.price<=0||p.price>999999.99)throw new Error('Ingresa un precio mayor a cero.');
+      p.name=p.name?.trim() || null;
+      if(!p.name)throw new Error('Ingresa el nombre del juguete.');
+      if(!p.category_id)throw new Error('Selecciona una categoría.');
       if(this.file)p.image_path=await this.service.upload(this.file);
       if(!p.image_path)throw new Error('Sube una imagen del juguete.');
       await this.service.save(p,this.editing);

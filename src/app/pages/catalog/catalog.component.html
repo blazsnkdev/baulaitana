@@ -1,15 +1,64 @@
 <app-site-header/>
-<main class="public-catalog">
+<main class="public-catalog catalog-new">
  <section class="catalog-intro">
   <h1>Catálogo de <span>juguetes</span></h1>
-  <p>Desliza para descubrir los juguetes. Toca una imagen para verla en grande.</p>
+  <p>Descubre juguetes para jugar, aprender y crear grandes historias.</p>
  </section>
  @if(loading){<p class="notice" role="status">Cargando catálogo…</p>}
- @else{
-  @if(error){<p class="notice error" role="alert">{{error}}</p>}
-  @if(!error && slides.length===1){<p class="notice" role="status">Próximamente tendremos más juguetes en el catálogo.</p>}
-  <app-catalog-carousel #carousel [slides]="slides" (open)="viewer.open($event)"/>
-  <app-image-viewer #viewer [slides]="slides" (selected)="carousel.select($event)"/>
+ @else if(error){<p class="notice error" role="alert">{{error}}</p>}
+ @else {
+ <section class="filters" aria-label="Filtros del catálogo">
+  <label class="search-box"><lucide-icon [img]="searchIcon" [size]="20"/><input type="search" aria-label="Buscar juguete" placeholder="Buscar juguete" [(ngModel)]="search"></label>
+  <div class="category-filters" aria-label="Categorías">
+   <button type="button" [class.active]="!category" [attr.aria-pressed]="!category" (click)="category=''">Todos</button>
+   @for(c of availableCategories;track c.id){<button type="button" [class.active]="category===c.id" [attr.aria-pressed]="category===c.id" (click)="category=c.id">{{c.name}}</button>}
+  </div>
+  <label class="price-filter"><span>Precio</span><select aria-label="Rango de precios" [(ngModel)]="priceRange"><option value="">Todos</option><option value="under50">Menos de S/ 50</option><option value="50to100">S/ 50 a S/ 100</option><option value="over100">Más de S/ 100</option></select></label>
+  @if(search||category||priceRange){<button class="clear" type="button" (click)="clear()">Limpiar</button>}
+ </section>
+ <div class="catalog-layout" [class.cart-visible]="cart.open()">
+  <div class="categories">
+   @for(g of groups;track g.id){
+    <section class="category-row">
+     <h2>{{g.name}}</h2>
+     <div class="carousel-row">
+      <div #track class="product-track" tabindex="0" [attr.aria-label]="g.name + ': arrastra horizontalmente'"
+       (pointerdown)="dragStart($event,track)" (pointermove)="dragMove($event)"
+       (pointerup)="dragEnd($event)" (pointercancel)="dragEnd($event)"
+       (lostpointercapture)="dragEnd($event)" (pointerleave)="dragLeave($event)"
+       (dragstart)="$event.preventDefault()">
+       @for(p of g.products;track p.id){
+        <article class="toy-card">
+         <button type="button" class="toy-image" (click)="zoom(p)" [attr.aria-label]="'Ampliar '+(p.name||p.id)"><img [src]="service.image(p)" [class.demo-left]="p.image_mode==='left'" [class.demo-right]="p.image_mode==='right'" [alt]="p.name||p.id" loading="lazy" draggable="false"></button>
+         <div class="toy-info"><h3>{{p.name||p.id}}</h3><small>{{p.id}}</small><strong>S/ {{p.price.toFixed(2)}}</strong><button type="button" class="add-cart" (click)="cart.add(p)"><lucide-icon [img]="cartIcon" [size]="16"/> Agregar</button></div>
+        </article>
+       }
+      </div>
+     </div>
+    </section>
+   }@empty{<div class="empty-result"><p>No encontramos juguetes con estos filtros.</p><button type="button" class="secondary" (click)="clear()">Ver todos</button></div>}
+  </div>
+  @if(cart.open()){
+   <button type="button" class="cart-backdrop" aria-label="Cerrar carrito" (click)="cart.open.set(false)"></button>
+   <aside class="cart-panel" id="catalog-cart" aria-label="Mi carrito">
+    <header><lucide-icon [img]="cartIcon" [size]="23"/><h2>Mi carrito ({{cart.count()}})</h2><button type="button" class="cart-close" aria-label="Cerrar carrito" (click)="cart.open.set(false)"><lucide-icon [img]="cross" [size]="20"/></button></header>
+    <div class="cart-lines">
+     @for(line of cart.lines();track line.toy.id){
+      <article class="cart-line">
+       <img [src]="service.image(line.toy)" [alt]="line.toy.name||line.toy.id"/>
+       <div><strong>{{line.toy.name||line.toy.id}}</strong><small>{{line.toy.id}}</small><div class="quantity"><button type="button" aria-label="Restar una unidad" (click)="cart.change(line.toy.id,-1)">−</button><span>{{line.quantity}}</span><button type="button" aria-label="Sumar una unidad" (click)="cart.change(line.toy.id,1)" [disabled]="line.quantity>=99">+</button></div></div>
+       <div class="line-price"><button type="button" class="remove" aria-label="Quitar producto" (click)="cart.remove(line.toy.id)"><lucide-icon [img]="trash" [size]="17"/></button><strong>S/ {{(line.toy.price*line.quantity).toFixed(2)}}</strong></div>
+      </article>
+     }@empty{<p class="cart-empty">Agrega los juguetes que te gusten.</p>}
+    </div>
+    <div class="subtotal"><span>Subtotal</span><strong>S/ {{cart.total().toFixed(2)}}</strong></div>
+    @if(cart.count()){<a class="order" [href]="cart.orderUrl(service.number)" target="_blank" rel="noopener noreferrer"><lucide-icon [img]="message" [size]="22"/> Pedir por WhatsApp</a>}
+    @else{<button type="button" class="order" disabled>Carrito vacío</button>}
+    <small class="shipping-note">Envío y disponibilidad por confirmar.</small>
+   </aside>
+  }
+ </div>
+ <app-image-viewer #viewer [slides]="slides"/>
  }
 </main>
 <app-site-footer/>

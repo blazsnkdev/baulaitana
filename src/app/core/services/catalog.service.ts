@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { CatalogProduct, Toy } from '../models/toy.model';
+import { CatalogProduct, Toy, CatalogCategory } from '../models/toy.model';
 
 type Config = { url: string; key: string; whatsapp: string; adminEmail: string };
 const config = (window as Window & { BAUL_CONFIG?: Config }).BAUL_CONFIG ||
   { url: '', key: '', whatsapp: '51941111695', adminEmail: '' };
 
 const demo: Toy[] = [
-  { id: 'JTEC-1042', price: 70, image_path: 'local:images/catalogo-diciembre.webp', image_mode: 'left' },
-  { id: 'JTEC-1063', price: 56, image_path: 'local:images/catalogo-diciembre.webp', image_mode: 'right' },
+  { id: 'JTEC-1042', name: 'Juguete de demostración', category_id: 'profesiones', price: 70, image_path: 'local:images/catalogo-diciembre.webp', image_mode: 'left' },
+  { id: 'JTEC-1063', name: 'Set de dentista', category_id: 'profesiones', price: 56, image_path: 'local:images/catalogo-diciembre.webp', image_mode: 'right' },
 ];
 
 @Injectable({ providedIn: 'root' })
@@ -25,9 +25,25 @@ export class CatalogService {
   async list(admin = false): Promise<Toy[]> {
     if (!this.db) return admin ? [] : demo;
     const { data, error } = await this.db.from('catalog_products')
-      .select('id,price,image_path').order('id');
+      .select('id,price,image_path,name,category_id').order('id');
     if (error) throw error;
     return (data || []).map(row => ({ ...row, price: Number(row.price), image_mode: 'full' as const }));
+  }
+
+  async categories(): Promise<CatalogCategory[]> {
+    if (!this.db) return [
+      {id:'cocina',name:'Cocina y alimentos',sort_order:10},
+      {id:'profesiones',name:'Profesiones y roles',sort_order:20},
+      {id:'educativos',name:'Juegos educativos',sort_order:30}
+    ];
+    const {data,error}=await this.db.from('catalog_categories').select('id,name,sort_order').order('sort_order').order('name');
+    if(error) throw error;
+    return data || [];
+  }
+
+  async addCategory(category: CatalogCategory) {
+    const {error}=await this.client.from('catalog_categories').insert(category);
+    if(error) throw error;
   }
 
   image(p: Toy): string {
@@ -65,7 +81,7 @@ export class CatalogService {
 
   async save(p: CatalogProduct, edit: boolean) {
     const query = edit
-      ? this.client.from('catalog_products').update({price:p.price,image_path:p.image_path}).eq('id',p.id)
+      ? this.client.from('catalog_products').update({price:p.price,image_path:p.image_path,name:p.name,category_id:p.category_id}).eq('id',p.id)
       : this.client.from('catalog_products').insert(p);
     const { error, data } = await query.select('id').single();
     if (error || !data) throw error || new Error('No se pudo guardar el producto.');
