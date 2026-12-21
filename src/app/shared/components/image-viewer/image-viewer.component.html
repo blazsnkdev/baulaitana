@@ -1,0 +1,12 @@
+<dialog #dialog aria-label="Vista ampliada del catálogo" class="viewer" (click)="backdrop($event)" (keydown)="key($event)" (touchstart)="touchStart($event)" (touchend)="touchEnd($event)">
+ @if(slide){
+ <div class="viewer-content">
+ <header><strong>{{slide.kind==='product'?slide.toy.id:'Portada'}}</strong><span>{{index+1}} / {{slides.length}}</span><button class="close-view" aria-label="Cerrar ampliación" (click)="close()"><lucide-icon [img]="cross" [size]="24"/></button></header>
+ <div class="viewer-stage">
+  <button class="viewer-nav" aria-label="Anterior" (click)="change(-1)" [disabled]="index===0"><lucide-icon [img]="left" [size]="28"/></button>
+  <div class="viewer-art"><app-product-card [slide]="slide" [zoomed]="true"/></div>
+  <button class="viewer-nav" aria-label="Siguiente" (click)="change(1)" [disabled]="index===slides.length-1"><lucide-icon [img]="right" [size]="28"/></button>
+ </div>
+ </div>
+ }
+</dialog>

@@ -1,0 +1,74 @@
+<article
+  class="toy-card"
+  [class.legacy-left]="mode === 'left'"
+  [class.legacy-right]="mode === 'right'"
+  [class.cover]="slide.kind === 'cover'"
+>
+  <div class="artwork" [class.zoomed]="zoomed">
+    <button
+      class="image-button"
+      type="button"
+      [attr.aria-label]="'Ver ' + label"
+      [disabled]="preview || zoomed"
+      (click)="activate.emit()"
+    >
+      <img [src]="image" [alt]="label" [class]="mode" draggable="false" />
+
+      <!-- Solo las muestras antiguas: oculta el precio impreso. -->
+      @if (legacy) {
+        <span class="legacy-price-mask" aria-hidden="true"></span>
+      }
+
+      @if (!zoomed && !preview && current) {
+        <span class="expand-icon">
+          <lucide-icon [img]="maximize" [size]="19" />
+        </span>
+      }
+    </button>
+
+    @if (slide.kind === 'product') {
+      <div class="product-footer">
+        <div class="price-value" aria-label="Precio de venta">
+          <span>S/</span> {{ slide.toy.price.toFixed(2) }}
+        </div>
+
+        @if (current && !preview) {
+          <a
+            class="buy-button"
+            [href]="link"
+            target="_blank"
+            rel="noopener noreferrer"
+            (pointerdown)="$event.stopPropagation()"
+            (click)="$event.stopPropagation()"
+          >
+            <lucide-icon [img]="message" [size]="19" />
+            <span>Lo quiero</span>
+          </a>
+        } @else {
+          <span class="buy-button muted">
+            <lucide-icon [img]="message" [size]="19" />
+            <span>Lo quiero</span>
+          </span>
+        }
+      </div>
+    } @else if (current && !zoomed && !preview) {
+      <div class="product-footer cover-footer">
+        <button
+          type="button"
+          class="buy-button cover-button"
+          (pointerdown)="$event.stopPropagation()"
+          (click)="next.emit()"
+        >
+          <span>Ver juguetes</span>
+          <lucide-icon [img]="arrow" [size]="18" />
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (!zoomed && !preview && slide.kind === 'product') {
+    <div class="toy-meta">
+      <small>Código: {{ slide.toy.id }}</small>
+    </div>
+  }
+</article>

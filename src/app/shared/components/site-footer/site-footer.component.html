@@ -1,0 +1,21 @@
+<footer class="store-footer">
+ <div class="footer-grid">
+  <section>
+   <h2><lucide-icon [img]="truck" [size]="22"/> Métodos de entrega o envío</h2>
+   <div class="footer-card">
+    <div class="delivery-item"><span class="footer-icon"><lucide-icon [img]="truck" [size]="23"/></span><div><strong>Provincia</strong><p>Enviamos por Shalom y Mavisur.</p></div></div>
+    <div class="delivery-item"><span class="footer-icon pink"><lucide-icon [img]="pin" [size]="23"/></span><div><strong>Lima</strong><p>Entregamos en estaciones de tren y otros puntos previa coordinación.</p></div></div>
+   </div>
+  </section>
+  <section>
+   <h2><lucide-icon [img]="card" [size]="22"/> Métodos de pago</h2>
+   <div class="footer-card">
+    <div class="payment-item"><span class="bank-mark">BCP</span><div class="payment-data"><strong>Cuenta BCP</strong><span>{{bankAccount}}</span></div><button class="copy-btn" (click)="copy(bankAccount)" aria-label="Copiar cuenta BCP"><lucide-icon [img]="copyIcon" [size]="17"/></button></div>
+    <div class="payment-item"><div class="mobile-pay"><span class="yape-mark">Yape</span><span class="plin-mark">Plin</span></div><div class="payment-data"><strong>Yape y Plin</strong><span>{{paymentNumber}}</span><small>{{accountHolder}}</small></div><button class="copy-btn" (click)="copy(paymentNumber)" aria-label="Copiar número de Yape y Plin"><lucide-icon [img]="copyIcon" [size]="17"/></button></div>
+    <a class="qr-link" href="images/metodos-pago.webp" target="_blank" rel="noopener noreferrer"><lucide-icon [img]="qr" [size]="19"/> Ver QR de Yape</a>
+    <span class="copy-status" role="status">{{status}}</span>
+   </div>
+  </section>
+ </div>
+ <div class="footer-bottom"><span>Baúl de Aitana · Juguetes que inspiran</span><a [href]="service.contact()" target="_blank" rel="noopener noreferrer"><lucide-icon [img]="message" [size]="18"/> Consultas por WhatsApp</a></div>
+</footer>

@@ -1,0 +1,207 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.toy-card {
+  width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.artwork {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 18px 48px #70475523;
+  isolation: isolate;
+}
+
+/* La imagen utiliza todo el ancho de la tarjeta. */
+.image-button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 585.5 / 817;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: #fae9d7;
+  cursor: zoom-in;
+}
+
+.image-button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.image-button img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Compatibilidad con las dos imágenes de ejemplo de la versión anterior.
+   El recorte inferior elimina el WhatsApp impreso en dichas imágenes. */
+.legacy-left .image-button,
+.legacy-right .image-button {
+  aspect-ratio: 585.5 / 755;
+}
+
+.image-button img.left,
+.image-button img.right {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: calc(100% * 817 / 755);
+}
+
+.image-button img.left { object-position: left center; }
+.image-button img.right { object-position: right center; }
+
+.legacy-price-mask {
+  position: absolute;
+  background: #f8eadb;
+  pointer-events: none;
+}
+
+.legacy-left .legacy-price-mask {
+  left: 19%;
+  top: 34.5%;
+  width: 28%;
+  height: 11%;
+}
+
+.legacy-right .legacy-price-mask {
+  left: 69%;
+  top: 29%;
+  width: 30%;
+  height: 12%;
+}
+
+.expand-icon {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: #59485a;
+  background: #fffdf8ef;
+  border: 1px solid #fff;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #372b3a19;
+}
+
+/* Una sola fila: precio y botón, debajo de la imagen. */
+.product-footer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(5px, 2cqw, 12px);
+  padding: clamp(7px, 3cqw, 15px);
+  min-height: clamp(44px, 17cqw, 76px);
+  background: #f9fce9;
+  border-top: 1px solid #ebf0d8;
+}
+
+.price-value {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: clamp(15px, 6.2cqw, 28px);
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  color: #3f5411;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.price-value span {
+  font-size: 0.7em;
+  letter-spacing: 0;
+}
+
+.buy-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(3px, 2cqw, 8px);
+  padding: clamp(8px, 3cqw, 13px) clamp(7px, 3.5cqw, 18px);
+  background: #c4f34f;
+  color: #283b08 !important;
+  border: 1px solid #b4df47;
+  border-radius: 999px;
+  font-size: clamp(11px, 4.4cqw, 16px);
+  line-height: 1.15;
+  font-weight: 850;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: 0 4px 10px #74972d25;
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.buy-button:hover {
+  background: #b4ea38;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px #74972d40;
+}
+
+.buy-button:active { transform: scale(0.97); }
+
+.buy-button.muted { pointer-events: none; }
+
+.cover-footer { justify-content: center; }
+
+.toy-meta {
+  display: grid;
+  gap: 3px;
+  padding: 12px 4px 0;
+  text-align: center;
+  color: #382d42;
+}
+
+.toy-meta strong {
+  font-size: clamp(13px, 4.5cqw, 20px);
+  font-weight: 800;
+}
+
+.toy-meta small {
+  font-size: 11px;
+  color: #756977;
+}
+
+.zoomed {
+  box-shadow: none;
+  border-radius: 14px;
+}
+
+/* Las miniaturas laterales y la vista previa del admin comparten la misma fila. */
+@container (max-width: 210px) {
+  .buy-button lucide-icon { display: none; }
+  .product-footer { padding: 7px; }
+  .price-value { font-size: 15px; }
+  .buy-button { font-size: 11px; padding: 8px; }
+}
+
+@media (max-width: 600px) {
+  .artwork { border-radius: 15px; }
+  .expand-icon { top: 9px; left: 9px; width: 30px; height: 30px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buy-button { transition: none; transform: none; }
+}

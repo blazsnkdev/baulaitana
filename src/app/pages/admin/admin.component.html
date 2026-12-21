@@ -1,0 +1,32 @@
+<header class="admin-navbar"><a routerLink="/">← Volver al catálogo</a><span>Baúl de Aitana · Administración</span></header>
+<section class="admin-shell">
+ @if(!service.configured || !service.adminEmail){
+  <div class="admin-card login-card"><h1>Administrador</h1><p>Configura Supabase y ADMIN_EMAIL según las instrucciones del proyecto.</p></div>
+ }@else if(!allowed){
+  <form class="admin-card login-card" (ngSubmit)="login()">
+   <h1>Administrador</h1><p>Ingresa tu contraseña para administrar el catálogo.</p>
+   <label>Contraseña<input name="password" [(ngModel)]="password" type="password" autocomplete="current-password" required></label>
+   <button class="primary" [disabled]="busy" type="submit">{{busy?'Verificando…':'Ingresar'}}</button>
+  </form>
+ }@else{
+  <div class="admin-title"><div><h1>Administrar catálogo</h1><p>{{toys.length}} productos</p></div><button class="secondary" (click)="logout()">Cerrar sesión</button></div>
+  <div class="admin-grid">
+   <form class="admin-card editor" (ngSubmit)="save()">
+    <h2>{{editing?'Editar producto':'Nuevo producto'}}</h2>
+    <label>ID del juguete<input name="id" [(ngModel)]="draft.id" [readonly]="editing" placeholder="Ej. JTEC-1042" maxlength="60" required></label>
+    <label>Precio de venta (S/)<input name="price" [(ngModel)]="draft.price" type="number" min="0.01" max="999999.99" step="0.01" required></label>
+    <label>Imagen del producto<input #fileInput type="file" accept="image/jpeg,image/png,image/webp" (change)="choose($event)"></label>
+    <small class="upload-hint">Diseño vertical sin precio. JPG, PNG o WEBP de máximo 3 MB.</small>
+    @if(hasPreview){<div class="preview-box"><h3>Vista previa</h3><app-product-card [slide]="previewSlide" [preview]="true" [imageOverride]="previewUrl"/><small>El precio se actualiza mientras lo editas.</small></div>}
+    <div class="form-row"><button class="primary" [disabled]="busy" type="submit">{{busy?'Guardando…':'Guardar producto'}}</button><button class="secondary" type="button" (click)="reset()" [disabled]="busy">{{editing?'Cancelar':'Limpiar'}}</button></div>
+   </form>
+   <div class="admin-card inventory"><h2>Productos</h2>
+    @for(p of toys;track p.id){
+     <div class="admin-product"><div class="mini"><img [src]="service.image(p)" [alt]="p.id"></div><div class="admin-desc"><strong>{{p.id}}</strong><small>S/ {{p.price.toFixed(2)}}</small></div><div class="admin-actions"><button class="secondary" [disabled]="busy" (click)="edit(p)">Editar</button><button class="danger" [disabled]="busy" (click)="remove(p)">Eliminar</button></div></div>
+    }@empty{<p>No hay productos. Crea el primero.</p>}
+   </div>
+  </div>
+ }
+ @if(error){<p class="notice error" role="alert">{{error}}</p>}
+ @if(message){<p class="notice success" role="status">{{message}}</p>}
+</section>

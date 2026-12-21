@@ -1,0 +1,21 @@
+<section class="carousel-shell" aria-label="Carrusel de juguetes" (keydown)="key($event)">
+ <div class="embla" #viewport>
+  <div class="embla-track">
+   @for(slide of slides;track slide.kind==='product'?slide.toy.id:'cover';let i=$index){
+    <div class="embla-slide" [class.is-active]="i===active" [attr.aria-current]="i===active?'true':null">
+     <app-product-card [slide]="slide" [current]="active===i" (activate)="activate(i)" (next)="next()"/>
+    </div>
+   }
+  </div>
+ </div>
+ @if(slides.length>1){
+  <button class="nav-arrow previous" type="button" [disabled]="!canPrev" aria-label="Página anterior" (click)="prev()"><lucide-icon [img]="left" [size]="28"/></button>
+  <button class="nav-arrow following" type="button" [disabled]="!canNext" aria-label="Página siguiente" (click)="next()"><lucide-icon [img]="right" [size]="28"/></button>
+ }
+</section>
+@if(slides.length>1){
+ <div class="carousel-controls">
+  <span class="page-count" aria-live="polite">{{active+1}} / {{slides.length}}</span>
+  <div class="dots">@for(slide of slides;track $index){<button [class.selected]="active===$index" [attr.aria-label]="'Ver página '+($index+1)" [attr.aria-current]="active===$index?'page':null" (click)="select($index)"></button>}</div>
+ </div>
+}

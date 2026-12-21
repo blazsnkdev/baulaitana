@@ -1,0 +1,15 @@
+<app-site-header/>
+<main class="public-catalog">
+ <section class="catalog-intro">
+  <h1>Catálogo de <span>juguetes</span></h1>
+  <p>Desliza para descubrir los juguetes. Toca una imagen para verla en grande.</p>
+ </section>
+ @if(loading){<p class="notice" role="status">Cargando catálogo…</p>}
+ @else{
+  @if(error){<p class="notice error" role="alert">{{error}}</p>}
+  @if(!error && slides.length===1){<p class="notice" role="status">Próximamente tendremos más juguetes en el catálogo.</p>}
+  <app-catalog-carousel #carousel [slides]="slides" (open)="viewer.open($event)"/>
+  <app-image-viewer #viewer [slides]="slides" (selected)="carousel.select($event)"/>
+ }
+</main>
+<app-site-footer/>

@@ -1,0 +1,115 @@
+.viewer {
+  width: min(97vw, 1000px);
+  max-width: none;
+  max-height: 98dvh;
+  padding: 0;
+  border: 0;
+  overflow: auto;
+  color: #fff;
+  background: none;
+
+  /* Animación de entrada y salida del diálogo nativo. */
+  opacity: 0;
+  transform: translateY(14px) scale(0.96);
+  transition: opacity 260ms ease, transform 300ms cubic-bezier(.2,.75,.25,1);
+  transition: opacity 260ms ease,
+              transform 300ms cubic-bezier(.2,.75,.25,1),
+              display 300ms allow-discrete,
+              overlay 300ms allow-discrete;
+}
+
+.viewer[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  .viewer[open] {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+}
+
+.viewer::backdrop {
+  background: #211a28e9;
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 260ms ease;
+  transition: opacity 260ms ease,
+              display 300ms allow-discrete,
+              overlay 300ms allow-discrete;
+}
+
+.viewer[open]::backdrop { opacity: 1; }
+
+@starting-style {
+  .viewer[open]::backdrop { opacity: 0; }
+}
+
+.viewer-content {
+  padding: 5px;
+  display: grid;
+  gap: 10px;
+}
+
+.viewer-content header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.viewer-content header strong { flex: 1; }
+.viewer-content header span { opacity: 0.7; font-size: 13px; white-space: nowrap; }
+
+.close-view,
+.viewer-nav {
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #403249;
+  flex: none;
+  width: 43px;
+  height: 43px;
+  padding: 0;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.close-view:hover,
+.viewer-nav:hover:not(:disabled) {
+  background: #c4f34f;
+  transform: scale(1.06);
+}
+
+.viewer-nav:disabled { opacity: 0.25; }
+
+.viewer-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Reserva espacio vertical para la nueva fila inferior. */
+.viewer-art {
+  width: min(calc(100vw - 128px), calc((86dvh - 76px) * .7166), 620px);
+}
+
+@media (max-width: 600px) {
+  .viewer-stage { gap: 4px; }
+  .viewer-art { width: min(calc(100vw - 92px), calc((83dvh - 64px) * .7166)); }
+  .viewer-nav { width: 34px; height: 34px; }
+  .close-view { width: 36px; height: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer,
+  .viewer::backdrop,
+  .close-view,
+  .viewer-nav {
+    transition: none;
+    transform: none;
+  }
+}
