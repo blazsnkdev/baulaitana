@@ -364,3 +364,27 @@
     animation: none;
   }
 }
+.footer-brand-container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.footer-logo {
+  width: 145px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 16px;
+  transition: transform .3s ease;
+}
+
+.footer-logo:hover {
+  transform: scale(1.05);
+}
+
+@media (max-width: 850px) {
+  .footer-brand-container {
+    justify-content: center;
+  }
+}

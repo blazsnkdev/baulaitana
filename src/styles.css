@@ -493,3 +493,20 @@ footer {
     background: #f5f0f2;
     color: #74677b;
 }
+.brand-logo {
+  height: 95px;
+  width: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  transition: transform .3s ease;
+}
+
+.brand-logo:hover {
+  transform: scale(1.05);
+}
+
+@media (max-width: 700px) {
+  .brand-logo {
+    height: 70px;
+  }
+}
