@@ -68,3 +68,24 @@
   margin-inline: auto;
   padding-inline: 0;
 }
+.shalom-envios {
+  width: 100%;
+  margin: 14px 0;
+  text-align: center;
+}
+
+.shalom-envios h3 {
+  color: #e32127;
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0 0 12px;
+}
+
+.shalom-envios img {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 14px;
+}

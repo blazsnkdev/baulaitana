@@ -73,6 +73,34 @@
       <img class="popup-logo" [src]="'images/footer/' + item.image" [alt]="item.name">
       <h2 id="footer-dialog-title">{{ item.payment ? 'Paga con ' : '' }}{{ item.name }}</h2>
       <p>{{ item.description }}</p>
+@if (item.name.toLowerCase() === 'shalom') {
+  <div class="shalom-envios">
+    <h3>Envíos nacionales</h3>
+    <img
+      src="images/footer/shalom_mapa.webp"
+      alt="Envíos nacionales Shalom"
+    >
+  </div>
+}
+
+@if (item.name.toLowerCase() === 'marvisur') {
+  <div class="shalom-envios">
+    <h3>Envíos nacionales</h3>
+    <img
+      src="images/footer/marvisur-envios.png"
+      alt="Envíos nacionales Marvisur"
+    >
+  </div>
+}
+@if (item.name.toLowerCase() === 'línea 1') {
+  <div class="linea1-entregas">
+    <h3>Entregas en estaciones del Metro de Lima</h3>
+    <img
+      src="images/footer/l"
+      alt="Mapa de estaciones de la Línea 1 del Metro de Lima"
+    >
+  </div>
+}
 
       @if (item.qr) {
         <div class="qr-view">
