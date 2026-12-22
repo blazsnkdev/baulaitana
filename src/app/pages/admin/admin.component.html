@@ -1,35 +1,146 @@
-<header class="admin-navbar"><a routerLink="/">← Volver al catálogo</a><span>Baúl de Aitana · Administración</span></header>
-<section class="admin-shell">
- @if(!service.configured || !service.adminEmail){
-  <div class="admin-card login-card"><h1>Administrador</h1><p>Configura Supabase y ADMIN_EMAIL según las instrucciones del proyecto.</p></div>
- }@else if(!allowed){
-  <form class="admin-card login-card" (ngSubmit)="login()">
-   <h1>Administrador</h1><p>Ingresa tu contraseña para administrar el catálogo.</p>
-   <label>Contraseña<input name="password" [(ngModel)]="password" type="password" autocomplete="current-password" required></label>
-   <button class="primary" [disabled]="busy" type="submit">{{busy?'Verificando…':'Ingresar'}}</button>
-  </form>
- }@else{
-  <div class="admin-title"><div><h1>Administrar catálogo</h1><p>{{toys.length}} productos</p></div><button class="secondary" (click)="logout()">Cerrar sesión</button></div>
-  <div class="admin-grid">
-   <form class="admin-card editor" (ngSubmit)="save()">
-    <h2>{{editing?'Editar producto':'Nuevo producto'}}</h2>
-    <label>ID del juguete<input name="id" [(ngModel)]="draft.id" [readonly]="editing" placeholder="Ej. JTEC-1042" maxlength="60" required></label>
-    <label>Nombre del juguete<input name="name" [(ngModel)]="draft.name" maxlength="120" placeholder="Ej. Set de pizza de madera" required></label>
-    <label>Categoría<select name="category" [(ngModel)]="draft.category_id" required style="width:100%;padding:11px;border:1px solid #ddced8;border-radius:10px;background:white;color:inherit"><option [ngValue]="null" disabled>Selecciona una categoría</option>@for(c of categories;track c.id){<option [ngValue]="c.id">{{c.name}}</option>}</select></label>
-    <div class="form-row"><label>Nueva categoría<input name="newCategory" [(ngModel)]="newCategory" maxlength="80" placeholder="Ej. Musicales"></label><button type="button" class="secondary" [disabled]="busy || !newCategory.trim()" (click)="createCategory()">Crear</button></div>
-    <label>Precio de venta (S/)<input name="price" [(ngModel)]="draft.price" type="number" min="0.01" max="999999.99" step="0.01" required></label>
-    <label>Imagen del producto<input #fileInput type="file" accept="image/jpeg,image/png,image/webp" (change)="choose($event)"></label>
-    <small class="upload-hint">Diseño vertical sin precio. JPG, PNG o WEBP de máximo 3 MB.</small>
-    @if(hasPreview){<div class="preview-box"><h3>Vista previa</h3><app-product-card [slide]="previewSlide" [preview]="true" [imageOverride]="previewUrl"/><small>El precio se actualiza mientras lo editas.</small></div>}
-    <div class="form-row"><button class="primary" [disabled]="busy" type="submit">{{busy?'Guardando…':'Guardar producto'}}</button><button class="secondary" type="button" (click)="reset()" [disabled]="busy">{{editing?'Cancelar':'Limpiar'}}</button></div>
-   </form>
-   <div class="admin-card inventory"><h2>Productos</h2>
-    @for(p of toys;track p.id){
-     <div class="admin-product"><div class="mini"><img [src]="service.image(p)" [alt]="p.id"></div><div class="admin-desc"><strong>{{p.name || p.id}}</strong><small>{{p.id}} · {{categoryName(p.category_id)}}</small><small>S/ {{p.price.toFixed(2)}}</small></div><div class="admin-actions"><button class="secondary" [disabled]="busy" (click)="edit(p)">Editar</button><button class="danger" [disabled]="busy" (click)="remove(p)">Eliminar</button></div></div>
-    }@empty{<p>No hay productos. Crea el primero.</p>}
-   </div>
+<header class="aa-navbar">
+  <div class="aa-navbar-inner">
+
+    <a routerLink="/" class="aa-store-brand">
+      <img src="logo-baulaitana.webp"
+           alt="Baúl de Aitana">
+
+      <div class="aa-brand-text">
+        <strong>Baúl de <b>Aitana</b></strong>
+        <small>Juguetes que inspiran</small>
+      </div>
+    </a>
+
+    <a routerLink="/" class="aa-catalog-btn">
+      Ver catálogo
+    </a>
+
   </div>
- }
- @if(error){<p class="notice error" role="alert">{{error}}</p>}
- @if(message){<p class="notice success" role="status">{{message}}</p>}
-</section>
+</header>
+
+@if (initializing) {
+  <section class="aa-login-wrap"><div class="aa-login"><div class="aa-spinner"></div><p>Cargando administración…</p></div></section>
+} @else if (!service.configured || !service.adminEmail) {
+  <section class="aa-login-wrap"><div class="aa-login"><h1>Configuración pendiente</h1><p>Configura Supabase y ADMIN_EMAIL según las instrucciones del proyecto.</p></div></section>
+} @else if (!allowed) {
+  <section class="aa-login-wrap">
+    <form class="aa-login" novalidate (ngSubmit)="login()">
+  <div class="aa-login-identity">
+  <img
+    class="aa-login-logo"
+    src="logo-baulaitana.webp"
+    alt="Baúl de Aitana"
+  >
+
+  <div class="aa-login-brand">
+    Baúl de <b>Aitana</b>
+  </div>
+</div>
+
+<h1>Bienvenido</h1>
+      <label for="aa-password">Contraseña</label>
+      <div class="aa-password">
+        <input id="aa-password" name="password" [(ngModel)]="password" [type]="showPassword ? 'text' : 'password'" placeholder="Ingresa tu contraseña" autocomplete="current-password" required [disabled]="busy">
+        <button type="button" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'">{{showPassword ? 'Ocultar' : 'Mostrar'}}</button>
+      </div>
+      <button class="aa-primary aa-full" type="submit" [disabled]="busy">{{busy ? 'Verificando…' : 'Iniciar sesión'}}</button>
+      <small class="aa-muted">Acceso exclusivo para administración</small>
+    </form>
+  </section>
+} @else {
+  <main class="aa-shell">
+    <div class="aa-heading">
+      <div><p class="aa-eyebrow">ADMINISTRACIÓN</p><h1>Gestionar catálogo</h1><p>Administra los juguetes de tu tienda.</p></div>
+      <button type="button" class="aa-secondary" (click)="logout()" [disabled]="busy">Cerrar sesión</button>
+    </div>
+    <section class="aa-stats" aria-label="Resumen del catálogo">
+      <div class="aa-stat"><span class="aa-stat-icon">▦</span><div><small>Productos registrados</small><strong>{{toys.length}}</strong></div></div>
+      <div class="aa-stat"><span class="aa-stat-icon aa-pink">◇</span><div><small>Categorías</small><strong>{{categories.length}}</strong></div></div>
+    </section>
+    <section class="aa-inventory">
+      <div class="aa-inventory-head"><div><h2>Productos</h2><p>{{filteredToys.length}} de {{toys.length}} productos</p></div>
+        <button type="button" class="aa-primary" (click)="openNew()" [disabled]="busy">＋ Nuevo producto</button>
+      </div>
+      <div class="aa-filters">
+        <label class="aa-search"><span>Buscar producto</span><input [(ngModel)]="search" placeholder="Nombre o código…"></label>
+        <label><span>Categoría</span><select [(ngModel)]="categoryFilter"><option value="">Todas</option>@for (c of categories; track c.id) {<option [value]="c.id">{{c.name}}</option>}</select></label>
+        <label><span>Ordenar por</span><select [(ngModel)]="sort"><option value="name">Nombre A–Z</option><option value="price-asc">Menor precio</option><option value="price-desc">Mayor precio</option></select></label>
+        <button class="aa-secondary aa-clear" type="button" (click)="clearFilters()">Limpiar filtros</button>
+      </div>
+      <div class="aa-list">
+        @for (p of filteredToys; track p.id) {
+          <article class="aa-product">
+            <div class="aa-mini"><img [src]="service.image(p)" [alt]="p.name || p.id" loading="lazy"></div>
+            <div class="aa-product-info"><strong>{{p.name || p.id}}</strong><small>{{p.id}}</small><span class="aa-category">{{categoryName(p.category_id)}}</span></div>
+            <strong class="aa-price">S/ {{p.price.toFixed(2)}}</strong>
+            <div class="aa-actions"><button class="aa-secondary" type="button" [disabled]="busy" (click)="edit(p)">Editar</button><button class="aa-danger" type="button" [disabled]="busy" (click)="remove(p)">Eliminar</button></div>
+          </article>
+        } @empty {
+          <div class="aa-empty"><h3>{{toys.length ? 'No encontramos resultados' : 'Aún no hay productos'}}</h3><p>{{toys.length ? 'Prueba con otro filtro o búsqueda.' : 'Agrega el primer juguete al catálogo.'}}</p><button class="aa-secondary" type="button" (click)="toys.length ? clearFilters() : openNew()">{{toys.length ? 'Limpiar filtros' : 'Crear producto'}}</button></div>
+        }
+      </div>
+    </section>
+  </main>
+}
+
+<dialog class="aa-dialog aa-editor" #editorDialog aria-labelledby="aa-editor-title" (cancel)="cancelEditor($event)">
+  <div class="aa-dialog-head"><div><h2 id="aa-editor-title">{{editing ? 'Editar producto' : 'Nuevo producto'}}</h2><p>{{editing ? 'Actualiza los datos del juguete.' : 'Completa los datos para publicar un juguete.'}}</p></div><button type="button" class="aa-close" aria-label="Cerrar formulario" (click)="closeEditor()" [disabled]="busy">×</button></div>
+  <form novalidate (ngSubmit)="save()">
+    <div class="aa-editor-grid">
+      <div class="aa-fields">
+        <label for="aa-id">ID del juguete <span>*</span></label>
+        <input id="aa-id" name="id" [(ngModel)]="draft.id" (ngModelChange)="clearError('id')" [readonly]="editing" [disabled]="busy" [class.aa-invalid]="fieldErrors['id']" [attr.aria-invalid]="!!fieldErrors['id']" placeholder="Ej. JTEC-1042" maxlength="60" required>
+        @if (fieldErrors['id']) { <small class="aa-error">{{fieldErrors['id']}}</small> }
+        <label for="aa-name">Nombre del juguete <span>*</span></label>
+        <input id="aa-name" name="name" [(ngModel)]="draft.name" (ngModelChange)="clearError('name')" [disabled]="busy" [class.aa-invalid]="fieldErrors['name']" [attr.aria-invalid]="!!fieldErrors['name']" maxlength="120" placeholder="Ej. Set de pizza de madera" required>
+        @if (fieldErrors['name']) { <small class="aa-error">{{fieldErrors['name']}}</small> }
+        <label for="aa-category">Categoría <span>*</span></label>
+        <div class="aa-inline">
+          <select id="aa-category" name="category" [(ngModel)]="draft.category_id" (ngModelChange)="clearError('category')" [disabled]="busy" [class.aa-invalid]="fieldErrors['category']" [attr.aria-invalid]="!!fieldErrors['category']" required>
+            <option [ngValue]="null" disabled>Selecciona una categoría</option>
+            @for (c of categories; track c.id) { <option [ngValue]="c.id">{{c.name}}</option> }
+          </select>
+          <button class="aa-secondary" type="button" (click)="showCategory = !showCategory" [disabled]="busy" aria-label="Crear categoría">＋</button>
+        </div>
+        @if (fieldErrors['category']) { <small class="aa-error">{{fieldErrors['category']}}</small> }
+        @if (showCategory) {
+          <div class="aa-category-form"><label for="aa-new-category">Nueva categoría</label><div class="aa-inline"><input id="aa-new-category" name="newCategory" [(ngModel)]="newCategory" maxlength="80" placeholder="Ej. Musicales" [disabled]="busy"><button type="button" class="aa-secondary" [disabled]="busy" (click)="createCategory()">Crear</button></div></div>
+        }
+        <label for="aa-price">Precio de venta (S/) <span>*</span></label>
+        <input id="aa-price" name="price" [(ngModel)]="draft.price" (ngModelChange)="clearError('price')" type="number" min="0.01" max="999999.99" step="0.01" [disabled]="busy" [class.aa-invalid]="fieldErrors['price']" [attr.aria-invalid]="!!fieldErrors['price']" required>
+        @if (fieldErrors['price']) { <small class="aa-error">{{fieldErrors['price']}}</small> }
+        <small class="aa-muted">* Campos obligatorios</small>
+      </div>
+      <div class="aa-media">
+        <label>Imagen del producto <span>*</span></label>
+        <input class="aa-file-input" #fileInput type="file" accept="image/jpeg,image/png,image/webp" (change)="choose($event)" [disabled]="busy">
+        <div class="aa-drop" [class.aa-dragging]="dragging" [class.aa-invalid]="fieldErrors['image']" (dragover)="dragOver($event)" (dragleave)="dragLeave($event)" (drop)="drop($event)">
+          <div class="aa-upload-icon" aria-hidden="true">↑</div>
+          <strong>{{file ? file.name : 'Arrastra tu imagen aquí'}}</strong>
+          <small>{{file ? fileSize : 'JPG, PNG o WEBP · hasta 3 MB'}}</small>
+          <button type="button" class="aa-secondary" (click)="fileInput.click()" [disabled]="busy">{{hasPreview ? 'Reemplazar imagen' : 'Seleccionar imagen'}}</button>
+          @if (file) { <button type="button" class="aa-link" (click)="clearFile()" [disabled]="busy">Quitar selección</button> }
+        </div>
+        @if (fieldErrors['image']) { <small class="aa-error">{{fieldErrors['image']}}</small> }
+        @if (loadingImage) { <div class="aa-progress"><span></span></div><small role="status">Subiendo imagen a Supabase…</small> }
+        @if (hasPreview) {
+          <div class="aa-preview"><h3>Vista previa del catálogo</h3><div class="aa-preview-card"><app-product-card [slide]="previewSlide" [preview]="true" [imageOverride]="previewUrl"/></div><small>El precio se actualiza mientras lo editas.</small></div>
+        }
+      </div>
+    </div>
+    <div class="aa-dialog-foot"><button type="button" class="aa-secondary" (click)="closeEditor()" [disabled]="busy">Cancelar</button><button type="submit" class="aa-primary" [disabled]="busy">{{loadingImage ? 'Subiendo imagen…' : busy ? 'Guardando…' : editing ? 'Guardar cambios' : 'Publicar producto'}}</button></div>
+  </form>
+</dialog>
+
+<dialog class="aa-dialog aa-notice" #noticeDialog aria-labelledby="aa-notice-title" aria-describedby="aa-notice-description" (cancel)="cancelNotice($event)">
+  <div class="aa-notice-body">
+    <div class="aa-notice-icon" [class.aa-ok]="noticeKind === 'success'" [class.aa-bad]="noticeKind === 'error' || noticeKind === 'confirm'">{{noticeKind === 'success' ? '✓' : noticeKind === 'confirm' ? '?' : '!'}}</div>
+    <h2 id="aa-notice-title">{{noticeTitle}}</h2>
+    <p id="aa-notice-description">{{noticeText}}</p>
+    @if (noticeKind === 'confirm') {
+      <div class="aa-notice-buttons"><button type="button" class="aa-secondary" autofocus (click)="dismissNotice()">Cancelar</button><button type="button" class="aa-danger-solid" (click)="confirmDelete()" [disabled]="busy">Sí, eliminar</button></div>
+    } @else {
+      <button class="aa-primary aa-full" type="button" (click)="dismissNotice()">Entendido</button>
+    }
+  </div>
+</dialog>
